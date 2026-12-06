@@ -1,6 +1,6 @@
 # Linus Tent Sleep & Persistent Player Tent
 
-**Версия:** 1.0.0  
+**Версия:** 1.0.1  
 **Целевая среда:** Stardew Valley 1.6.15.3 / SMAPI Android 4.3.2.5
 
 ## Возможности
