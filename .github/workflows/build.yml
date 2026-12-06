@@ -22,6 +22,7 @@ jobs:
           set -euo pipefail
           unzip -q LinusTentSleep_Source_1.0.0.zip
           cp LinusTentSleep_Source/TentPatches.Android.cs LinusTentSleep_Source/TentPatches.cs
+          rm LinusTentSleep_Source/TentPatches.Android.cs
           mkdir -p "$RUNNER_TEMP/stardew-game"
           unzip -oq BuildAnywhere_dependencies_2.zip -d "$RUNNER_TEMP/stardew-game"
           cat > LinusTentSleep_Source/LinusTentSleep.csproj <<EOF
