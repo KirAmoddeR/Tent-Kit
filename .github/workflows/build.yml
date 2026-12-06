@@ -6,12 +6,18 @@ on:
       - ci/cloud-build
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Extract source archive
+        run: unzip -q LinusTentSleep_Source_1.0.0.zip
 
       - name: Setup .NET 6
         uses: actions/setup-dotnet@v4
