@@ -71,7 +71,7 @@ jobs:
           mkdir -p package/LinusTentSleep
           cp "$DLL" package/LinusTentSleep/
           cp LinusTentSleep_Source/manifest.json package/LinusTentSleep/
-          cp LinusTentSleep_Source/README-RU.md package/LinusTentSleep/README.md
+          cp LinusTentSleep_Source/README-RU.Android.md package/LinusTentSleep/README.md
           cd package
           zip -r ../LinusTentSleep-1.0.0.zip LinusTentSleep
 
