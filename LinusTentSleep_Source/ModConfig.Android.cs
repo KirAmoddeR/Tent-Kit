@@ -16,8 +16,8 @@ public sealed class ModConfig
     public int LinusBedMaxX { get; set; } = 3;
 
     /// <summary>Top edge of the clickable bedroll area in Linus's Tent map coordinates.</summary>
-    public int LinusBedMinY { get; set; } = 2;
+    public int LinusBedMinY { get; set; } = 3;
 
     /// <summary>Bottom edge of the clickable bedroll area in Linus's Tent map coordinates.</summary>
-    public int LinusBedMaxY { get; set; } = 2;
+    public int LinusBedMaxY { get; set; } = 4;
 }
