@@ -16,15 +16,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract sources and Android references
+      - name: Prepare Android build inputs
         shell: bash
         run: |
           set -euo pipefail
           unzip -q LinusTentSleep_Source_1.0.0.zip
+          cp LinusTentSleep_Source/TentPatches.Android.cs LinusTentSleep_Source/TentPatches.cs
           mkdir -p "$RUNNER_TEMP/stardew-game"
           unzip -oq BuildAnywhere_dependencies_2.zip -d "$RUNNER_TEMP/stardew-game"
-          unzip -oq 'SMAPI-Android-4.3.2.5-(1775226918)-44436-4-3-2-5-1775227061 (2).zip' -d "$RUNNER_TEMP/smapi"
-          cp "$RUNNER_TEMP/smapi/SMAPI-Android-4.3.2.5/TMXTile.dll" "$RUNNER_TEMP/stardew-game/"
           cat > LinusTentSleep_Source/LinusTentSleep.csproj <<EOF
           <Project Sdk="Microsoft.NET.Sdk">
             <PropertyGroup>
@@ -43,7 +42,6 @@ jobs:
               <Reference Include="StardewValley.GameData"><HintPath>$RUNNER_TEMP/stardew-game/StardewValley.GameData.dll</HintPath><Private>false</Private></Reference>
               <Reference Include="MonoGame.Framework"><HintPath>$RUNNER_TEMP/stardew-game/MonoGame.Framework.dll</HintPath><Private>false</Private></Reference>
               <Reference Include="SMAPI.Toolkit.CoreInterfaces"><HintPath>$RUNNER_TEMP/stardew-game/SMAPI.Toolkit.CoreInterfaces.dll</HintPath><Private>false</Private></Reference>
-              <Reference Include="TMXTile"><HintPath>$RUNNER_TEMP/stardew-game/TMXTile.dll</HintPath><Private>false</Private></Reference>
               <PackageReference Include="Lib.Harmony" Version="2.4.3">
                 <ExcludeAssets>runtime</ExcludeAssets>
               </PackageReference>
