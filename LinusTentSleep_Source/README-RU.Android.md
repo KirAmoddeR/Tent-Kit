@@ -14,7 +14,7 @@
 
 - `AllowSleepingInLinusTent` — включает или отключает сон в палатке Линуса.
 - `KeepPlayerTentOvernight` — включает или отключает сохранение палатки игрока.
-- `LinusBedMinX`, `LinusBedMaxX`, `LinusBedMinY`, `LinusBedMaxY` — прямоугольник клеток спального мешка в карте `Tent`. По умолчанию X=2..3, Y=2.
+- `LinusBedMinX`, `LinusBedMaxX`, `LinusBedMinY`, `LinusBedMaxY` — прямоугольник клеток спального мешка в карте `Tent`. По умолчанию X=2..3, Y=3..4 (клетки самого спального мешка, не позиция Линуса).
 
 ## Установка на Android
 
