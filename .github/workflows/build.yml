@@ -71,14 +71,15 @@ jobs:
           mkdir -p package/LinusTentSleep
           cp "$DLL" package/LinusTentSleep/
           cp LinusTentSleep_Source/manifest.json package/LinusTentSleep/
+          sed -i 's/"Version": "1.0.0"/"Version": "1.0.1"/' package/LinusTentSleep/manifest.json
           cp LinusTentSleep_Source/README-RU.Android.md package/LinusTentSleep/README.md
           cd package
-          zip -r ../LinusTentSleep-1.0.0.zip LinusTentSleep
+          zip -r ../LinusTentSleep-1.0.1.zip LinusTentSleep
 
       - name: Upload compiled mod
         uses: actions/upload-artifact@v4
         with:
-          name: LinusTentSleep-1.0.0
-          path: LinusTentSleep-1.0.0.zip
+          name: LinusTentSleep-1.0.1
+          path: LinusTentSleep-1.0.1.zip
           if-no-files-found: error
           retention-days: 30
