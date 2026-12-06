@@ -22,18 +22,10 @@ internal static class TentPatches
 
         Patch(
             harmony,
-            AccessTools.Method(typeof(GameLocation), nameof(GameLocation.answerDialogueAction),
-                new[] { typeof(string), typeof(string[]) }),
-            prefix: new HarmonyMethod(typeof(TentPatches), nameof(AnswerDialogueActionPrefix)),
+            AccessTools.Method(typeof(Tent), nameof(Tent.dayUpdate), Type.EmptyTypes),
+            postfix: new HarmonyMethod(typeof(TentPatches), nameof(TentDayUpdatePostfix)),
             monitor: monitor,
-            description: "GameLocation.answerDialogueAction");
-
-        Patch(
-            harmony,
-            AccessTools.Method(typeof(LargeTerrainFeature), nameof(LargeTerrainFeature.dayUpdate), new[] { typeof(GameLocation) }),
-            postfix: new HarmonyMethod(typeof(TentPatches), nameof(LargeTerrainFeatureDayUpdatePostfix)),
-            monitor: monitor,
-            description: "LargeTerrainFeature.dayUpdate");
+            description: "Tent.dayUpdate");
 
         Patch(
             harmony,
@@ -97,21 +89,10 @@ internal static class TentPatches
         __instance.createQuestionDialogue(
             Game1.content.LoadString("Strings\\Locations:FarmHouse_Bed_GoToSleep"),
             __instance.createYesNoResponses(),
-            "Sleep",
+            "SleepTent",
             null);
 
         return false;
-    }
-
-    private static void AnswerDialogueActionPrefix(GameLocation __instance, string questionAndAnswer)
-    {
-        if (ModEntry.Config.AllowSleepingInLinusTent
-            && IsLinusTent(__instance)
-            && string.Equals(questionAndAnswer, "Sleep_Yes", StringComparison.Ordinal))
-        {
-            Game1.player.isInBed.Value = true;
-            Game1.player.sleptInTemporaryBed.Value = true;
-        }
     }
 
     private static bool IsLinusTent(GameLocation location)
@@ -144,14 +125,10 @@ internal static class TentPatches
         return value is int number ? number : null;
     }
 
-    private static void LargeTerrainFeatureDayUpdatePostfix(LargeTerrainFeature __instance)
+    private static void TentDayUpdatePostfix(Tent __instance)
     {
-        if (ModEntry.Config.KeepPlayerTentOvernight
-            && __instance is Tent tent
-            && tent.health.Value <= 0)
-        {
-            tent.health.Value = 5;
-        }
+        if (ModEntry.Config.KeepPlayerTentOvernight && __instance.health.Value <= 0)
+            __instance.health.Value = 5;
     }
 
     private static void CleanupBeforeSavePrefix(GameLocation __instance, out List<Tent> __state)
