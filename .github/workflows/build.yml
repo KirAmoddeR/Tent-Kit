@@ -16,32 +16,45 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract source and game references
+      - name: Extract sources and Android references
         shell: bash
         run: |
           set -euo pipefail
           unzip -q LinusTentSleep_Source_1.0.0.zip
-          GAME_DIR="$RUNNER_TEMP/stardew-game"
-          mkdir -p "$GAME_DIR"
-          unzip -oq BuildAnywhere_dependencies_2.zip -d "$GAME_DIR"
-          # The uploaded Android reference bundle contains the game assembly but not its launcher.
-          # Add the conventional names expected by ModBuildConfig.
-          cp "$GAME_DIR/StardewValley.dll" "$GAME_DIR/Stardew Valley.dll"
-          touch "$GAME_DIR/StardewValley"
-          chmod +x "$GAME_DIR/StardewValley"
-          cat > "$HOME/stardewvalley.targets" <<EOF
-          <Project>
+          mkdir -p "$RUNNER_TEMP/stardew-game"
+          unzip -oq BuildAnywhere_dependencies_2.zip -d "$RUNNER_TEMP/stardew-game"
+          unzip -oq 'SMAPI-Android-4.3.2.5-(1775226918)-44436-4-3-2-5-1775227061 (2).zip' -d "$RUNNER_TEMP/smapi"
+          cp "$RUNNER_TEMP/smapi/SMAPI-Android-4.3.2.5/TMXTile.dll" "$RUNNER_TEMP/stardew-game/"
+          cat > LinusTentSleep_Source/LinusTentSleep.csproj <<EOF
+          <Project Sdk="Microsoft.NET.Sdk">
             <PropertyGroup>
-              <GamePath>$GAME_DIR</GamePath>
+              <TargetFramework>net9.0</TargetFramework>
+              <RootNamespace>LinusTentSleep</RootNamespace>
+              <AssemblyName>LinusTentSleep</AssemblyName>
+              <Version>1.0.0</Version>
+              <Nullable>enable</Nullable>
+              <ImplicitUsings>enable</ImplicitUsings>
+              <LangVersion>latest</LangVersion>
+              <GenerateDependencyFile>false</GenerateDependencyFile>
             </PropertyGroup>
+            <ItemGroup>
+              <Reference Include="StardewModdingAPI"><HintPath>$RUNNER_TEMP/stardew-game/StardewModdingAPI.dll</HintPath><Private>false</Private></Reference>
+              <Reference Include="StardewValley"><HintPath>$RUNNER_TEMP/stardew-game/StardewValley.dll</HintPath><Private>false</Private></Reference>
+              <Reference Include="StardewValley.GameData"><HintPath>$RUNNER_TEMP/stardew-game/StardewValley.GameData.dll</HintPath><Private>false</Private></Reference>
+              <Reference Include="MonoGame.Framework"><HintPath>$RUNNER_TEMP/stardew-game/MonoGame.Framework.dll</HintPath><Private>false</Private></Reference>
+              <Reference Include="SMAPI.Toolkit.CoreInterfaces"><HintPath>$RUNNER_TEMP/stardew-game/SMAPI.Toolkit.CoreInterfaces.dll</HintPath><Private>false</Private></Reference>
+              <Reference Include="TMXTile"><HintPath>$RUNNER_TEMP/stardew-game/TMXTile.dll</HintPath><Private>false</Private></Reference>
+              <PackageReference Include="Lib.Harmony" Version="2.4.3">
+                <ExcludeAssets>runtime</ExcludeAssets>
+              </PackageReference>
+            </ItemGroup>
           </Project>
           EOF
-          sed -i '/<TargetFramework>/a\    <EnableHarmony>true</EnableHarmony>\n    <EnableModDeploy>false</EnableModDeploy>\n    <EnableModZip>false</EnableModZip>' LinusTentSleep_Source/LinusTentSleep.csproj
 
-      - name: Setup .NET 6
+      - name: Setup .NET 9
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 6.0.x
+          dotnet-version: 9.0.x
 
       - name: Restore
         run: dotnet restore LinusTentSleep_Source/LinusTentSleep.csproj
@@ -53,7 +66,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          DLL="LinusTentSleep_Source/bin/Release/net6.0/LinusTentSleep.dll"
+          DLL="LinusTentSleep_Source/bin/Release/net9.0/LinusTentSleep.dll"
           test -f "$DLL"
           mkdir -p package/LinusTentSleep
           cp "$DLL" package/LinusTentSleep/
