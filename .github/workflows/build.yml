@@ -1,0 +1,46 @@
+name: Build LinusTentSleep
+
+on:
+  push:
+    branches:
+      - ci/cloud-build
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 6
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Restore
+        run: dotnet restore LinusTentSleep_Source/LinusTentSleep.csproj
+
+      - name: Build
+        run: dotnet build LinusTentSleep_Source/LinusTentSleep.csproj --configuration Release --no-restore
+
+      - name: Package mod
+        shell: bash
+        run: |
+          set -euo pipefail
+          DLL="LinusTentSleep_Source/bin/Release/net6.0/LinusTentSleep.dll"
+          test -f "$DLL"
+          mkdir -p package/LinusTentSleep
+          cp "$DLL" package/LinusTentSleep/
+          cp LinusTentSleep_Source/manifest.json package/LinusTentSleep/
+          cp LinusTentSleep_Source/README-RU.md package/LinusTentSleep/README.md
+          cd package
+          zip -r ../LinusTentSleep-1.0.0.zip LinusTentSleep
+
+      - name: Upload compiled mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: LinusTentSleep-1.0.0
+          path: LinusTentSleep-1.0.0.zip
+          if-no-files-found: error
+          retention-days: 30
