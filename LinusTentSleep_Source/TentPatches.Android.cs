@@ -30,10 +30,10 @@ internal static class TentPatches
 
         Patch(
             harmony,
-            AccessTools.Method(typeof(Tent), nameof(Tent.dayUpdate), Type.EmptyTypes),
-            postfix: new HarmonyMethod(typeof(TentPatches), nameof(TentDayUpdatePostfix)),
+            AccessTools.Method(typeof(LargeTerrainFeature), nameof(LargeTerrainFeature.dayUpdate), new[] { typeof(GameLocation) }),
+            postfix: new HarmonyMethod(typeof(TentPatches), nameof(LargeTerrainFeatureDayUpdatePostfix)),
             monitor: monitor,
-            description: "Tent.dayUpdate");
+            description: "LargeTerrainFeature.dayUpdate");
 
         Patch(
             harmony,
@@ -97,7 +97,7 @@ internal static class TentPatches
         __instance.createQuestionDialogue(
             Game1.content.LoadString("Strings\\Locations:FarmHouse_Bed_GoToSleep"),
             __instance.createYesNoResponses(),
-            "SleepTent",
+            "Sleep",
             null);
 
         return false;
@@ -144,10 +144,14 @@ internal static class TentPatches
         return value is int number ? number : null;
     }
 
-    private static void TentDayUpdatePostfix(Tent __instance)
+    private static void LargeTerrainFeatureDayUpdatePostfix(LargeTerrainFeature __instance)
     {
-        if (ModEntry.Config.KeepPlayerTentOvernight && __instance.health.Value <= 0)
-            __instance.health.Value = 5;
+        if (ModEntry.Config.KeepPlayerTentOvernight
+            && __instance is Tent tent
+            && tent.health.Value <= 0)
+        {
+            tent.health.Value = 5;
+        }
     }
 
     private static void CleanupBeforeSavePrefix(GameLocation __instance, out List<Tent> __state)
