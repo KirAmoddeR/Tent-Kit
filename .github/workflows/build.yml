@@ -21,12 +21,18 @@ jobs:
         run: |
           set -euo pipefail
           unzip -q LinusTentSleep_Source_1.0.0.zip
-          mkdir -p "$RUNNER_TEMP/stardew-game"
-          unzip -oq BuildAnywhere_dependencies_2.zip -d "$RUNNER_TEMP/stardew-game"
+          GAME_DIR="$RUNNER_TEMP/stardew-game"
+          mkdir -p "$GAME_DIR"
+          unzip -oq BuildAnywhere_dependencies_2.zip -d "$GAME_DIR"
+          # The uploaded Android reference bundle contains the game assembly but not its launcher.
+          # Add the conventional names expected by ModBuildConfig.
+          cp "$GAME_DIR/StardewValley.dll" "$GAME_DIR/Stardew Valley.dll"
+          touch "$GAME_DIR/StardewValley"
+          chmod +x "$GAME_DIR/StardewValley"
           cat > "$HOME/stardewvalley.targets" <<EOF
           <Project>
             <PropertyGroup>
-              <GamePath>$RUNNER_TEMP/stardew-game</GamePath>
+              <GamePath>$GAME_DIR</GamePath>
             </PropertyGroup>
           </Project>
           EOF
