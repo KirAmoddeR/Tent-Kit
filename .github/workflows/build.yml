@@ -16,8 +16,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract source archive
-        run: unzip -q LinusTentSleep_Source_1.0.0.zip
+      - name: Extract source and game references
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -q LinusTentSleep_Source_1.0.0.zip
+          mkdir -p "$RUNNER_TEMP/stardew-game"
+          unzip -oq BuildAnywhere_dependencies_2.zip -d "$RUNNER_TEMP/stardew-game"
+          cat > "$HOME/stardewvalley.targets" <<EOF
+          <Project>
+            <PropertyGroup>
+              <GamePath>$RUNNER_TEMP/stardew-game</GamePath>
+            </PropertyGroup>
+          </Project>
+          EOF
+          sed -i '/<TargetFramework>/a\    <EnableHarmony>true</EnableHarmony>\n    <EnableModDeploy>false</EnableModDeploy>\n    <EnableModZip>false</EnableModZip>' LinusTentSleep_Source/LinusTentSleep.csproj
 
       - name: Setup .NET 6
         uses: actions/setup-dotnet@v4
