@@ -23,7 +23,8 @@ jobs:
           unzip -q LinusTentSleep_Source_1.0.0.zip
           cp LinusTentSleep_Source/TentPatches.Android.cs LinusTentSleep_Source/TentPatches.cs
           cp LinusTentSleep_Source/ModConfig.Android.cs LinusTentSleep_Source/ModConfig.cs
-          rm LinusTentSleep_Source/TentPatches.Android.cs LinusTentSleep_Source/ModConfig.Android.cs
+          cp LinusTentSleep_Source/ModEntry.Android.cs LinusTentSleep_Source/ModEntry.cs
+          rm LinusTentSleep_Source/TentPatches.Android.cs LinusTentSleep_Source/ModConfig.Android.cs LinusTentSleep_Source/ModEntry.Android.cs
           mkdir -p "$RUNNER_TEMP/stardew-game"
           unzip -oq BuildAnywhere_dependencies_2.zip -d "$RUNNER_TEMP/stardew-game"
           cat > LinusTentSleep_Source/LinusTentSleep.csproj <<EOF
@@ -71,15 +72,15 @@ jobs:
           mkdir -p package/LinusTentSleep
           cp "$DLL" package/LinusTentSleep/
           cp LinusTentSleep_Source/manifest.json package/LinusTentSleep/
-          sed -i 's/"Version": "1.0.0"/"Version": "1.0.1"/' package/LinusTentSleep/manifest.json
+          sed -i 's/"Version": "1.0.0"/"Version": "1.0.2"/' package/LinusTentSleep/manifest.json
           cp LinusTentSleep_Source/README-RU.Android.md package/LinusTentSleep/README.md
           cd package
-          zip -r ../LinusTentSleep-1.0.1.zip LinusTentSleep
+          zip -r ../LinusTentSleep-1.0.2.zip LinusTentSleep
 
       - name: Upload compiled mod
         uses: actions/upload-artifact@v4
         with:
-          name: LinusTentSleep-1.0.1
-          path: LinusTentSleep-1.0.1.zip
+          name: LinusTentSleep-1.0.2
+          path: LinusTentSleep-1.0.2.zip
           if-no-files-found: error
           retention-days: 30
